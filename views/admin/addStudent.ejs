@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>Add Student - Admin</title>
+	<style>
+		* {
+			margin: 0;
+			padding: 0;
+			box-sizing: border-box;
+		}
+
+		body {
+			font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+			background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+			min-height: 100vh;
+			padding: 2rem;
+			color: #333;
+		}
+
+		.container {
+			max-width: 600px;
+			margin: 0 auto;
+		}
+
+		.header {
+			text-align: center;
+			margin-bottom: 2rem;
+		}
+
+		.header h1 {
+			color: #2d3748;
+			font-size: 2rem;
+			font-weight: 600;
+			margin-bottom: 0.5rem;
+		}
+
+		.form-container {
+			background: white;
+			border-radius: 12px;
+			padding: 2.5rem;
+			box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+			border: 1px solid #e2e8f0;
+		}
+
+		.form-group {
+			margin-bottom: 1.5rem;
+		}
+
+		.form-label {
+			display: block;
+			margin-bottom: 0.5rem;
+			font-weight: 500;
+			color: #374151;
+			font-size: 0.95rem;
+		}
+
+		.form-control {
+			width: 100%;
+			padding: 0.75rem;
+			border: 1px solid #d1d5db;
+			border-radius: 8px;
+			font-size: 1rem;
+			transition: border-color 0.2s ease, box-shadow 0.2s ease;
+			background: #fff;
+			outline: none;
+		}
+
+		.form-control:focus {
+			border-color: #3b82f6;
+			box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+		}
+
+		.form-control:valid:not(:placeholder-shown) {
+			border-color: #10b981;
+		}
+
+		.form-control:invalid.was-validated {
+			border-color: #ef4444;
+		}
+
+		.invalid-feedback {
+			display: none;
+			color: #ef4444;
+			font-size: 0.875rem;
+			margin-top: 0.25rem;
+		}
+
+		.was-validated .form-control:invalid ~ .invalid-feedback {
+			display: block;
+		}
+
+		.btn-container {
+			display: flex;
+			gap: 1rem;
+			margin-top: 2rem;
+		}
+
+		.btn {
+			padding: 0.75rem 1.5rem;
+			border: none;
+			border-radius: 8px;
+			font-size: 1rem;
+			font-weight: 500;
+			text-decoration: none;
+			display: inline-flex;
+			align-items: center;
+			justify-content: center;
+			cursor: pointer;
+			transition: all 0.2s ease;
+			flex: 1;
+		}
+
+		.btn-primary {
+			background: #3b82f6;
+			color: white;
+		}
+
+		.btn-primary:hover {
+			background: #2563eb;
+		}
+
+		.btn-secondary {
+			background: #6b7280;
+			color: white;
+		}
+
+		.btn-secondary:hover {
+			background: #4b5563;
+		}
+
+		/* Responsive Design */
+		@media (max-width: 768px) {
+			body {
+				padding: 1rem;
+			}
+			
+			.form-container {
+				padding: 1.5rem;
+			}
+			
+			.btn-container {
+				flex-direction: column;
+			}
+		}
+	</style>
+</head>
+
+<body>
+	<div class="container">
+		<div class="header">
+			<h1>Add New Student</h1>
+		</div>
+
+		<div class="form-container">
+			<form action="/admin/students" method="POST" class="needs-validation" novalidate>
+				<!-- Name -->
+				<div class="form-group">
+					<label for="name" class="form-label">Name</label>
+					<input 
+						type="text" 
+						name="name" 
+						id="name" 
+						class="form-control" 
+						placeholder="Enter student name" 
+						pattern="^[A-Za-z\s]{3,50}$" 
+						value="<%= formData ? formData.name : '' %>" 
+						required>
+					<div class="invalid-feedback">
+						Name must be 3-50 characters long and only contain letters and spaces.
+					</div>
+				</div>
+
+				<!-- Age -->
+				<div class="form-group">
+					<label for="age" class="form-label">Age</label>
+					<input 
+						type="number" 
+						name="age" 
+						id="age" 
+						class="form-control" 
+						placeholder="Enter student age" 
+						value="<%= formData ? formData.age : '' %>" 
+						required 
+						min="1" 
+						max="100">
+					<div class="invalid-feedback">
+						Please enter a valid age between 1 and 100.
+					</div>
+				</div>
+
+				<!-- Mark -->
+				<div class="form-group">
+					<label for="grade" class="form-label">Mark</label>
+					<input 
+						type="number" 
+						name="grade" 
+						id="grade" 
+						class="form-control" 
+						placeholder="Enter student mark" 
+						value="<%= formData ? formData.grade : '' %>" 
+						required 
+						min="0" 
+						max="100" 
+						step="0.01">
+					<div class="invalid-feedback">
+						Mark must be a number between 0 and 100.
+					</div>
+				</div>
+
+				<!-- Buttons -->
+				<div class="btn-container">
+					<button type="submit" class="btn btn-primary">Add Student</button>
+					<a href="/admin/students" class="btn btn-secondary">Back to Student List</a>
+				</div>
+			</form>
+		</div>
+	</div>
+
+	<!-- JS -->
+	<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+	<!-- SweetAlert on server-side error -->
+	<script>
+		<% if (typeof error !== 'undefined' && error) { %>
+			Swal.fire({
+				icon: 'error',
+				title: 'Error!',
+				text: '<%= error %>'
+			});
+		<% } %>
+	</script>
+
+	<!-- Form Validation Handler -->
+	<script>
+		(function () {
+			'use strict';
+			const forms = document.querySelectorAll('.needs-validation');
+			Array.prototype.slice.call(forms).forEach(function (form) {
+				form.addEventListener('submit', function (event) {
+					if (!form.checkValidity()) {
+						event.preventDefault();
+						event.stopPropagation();
+						Swal.fire({
+							icon: 'error',
+							title: 'Validation Error',
+							text: 'Please fill all required fields correctly.'
+						});
+					}
+					form.classList.add('was-validated');
+				}, false);
+			});
+		})();
+	</script>
+</body>
+
+</html>
